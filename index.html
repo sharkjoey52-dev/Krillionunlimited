@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Unlimited Krillion</title>
+  <meta name="description" content="Name something. The rarer your answer, the deeper you dive. Unlimited rounds of a rare-answer trivia game.">
+  <meta name="theme-color" content="#06283d">
+  <meta name="color-scheme" content="dark">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Krillion">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-screen="home">
+  <div class="ocean" aria-hidden="true">
+    <div class="rays"></div>
+    <div class="bubbles" id="bubbles"></div>
+    <div class="floor"></div>
+  </div>
+
+  <header class="topbar">
+    <button class="brand" id="btn-brand" aria-label="Unlimited Krillion, back to home">
+      <svg class="brand-sub" viewBox="0 0 64 40" width="34" height="22" aria-hidden="true">
+        <use href="#sub"/>
+      </svg>
+      <span class="brand-text"><b>Unlimited</b> Krillion</span>
+    </button>
+    <nav class="top-actions" aria-label="Menu">
+      <button class="icon-btn" id="btn-stats" aria-label="Stats" title="Stats">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-help" aria-label="How to play" title="How to play">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9.5 9.2a2.6 2.6 0 1 1 3.9 2.2c-.9.6-1.4 1-1.4 2.1M12 17.2v.1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-settings" aria-label="Settings" title="Settings">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 7a2 2 0 1 0 4 0 2 2 0 0 0-4 0ZM6 17a2 2 0 1 0 4 0 2 2 0 0 0-4 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </nav>
+  </header>
+
+  <!-- shared sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <g id="sub">
+        <path d="M30 4h8a3 3 0 0 1 3 3v5H27V7a3 3 0 0 1 3-3Z" fill="#ffd166"/>
+        <path d="M34 4V1.5h8" fill="none" stroke="#ffd166" stroke-width="2" stroke-linecap="round"/>
+        <ellipse cx="32" cy="23" rx="26" ry="11" fill="#ffd166"/>
+        <path d="M6 23c4-7 12-9 26-9s22 2 26 9" fill="none" stroke="#fff6d6" stroke-opacity=".55" stroke-width="1.5"/>
+        <circle cx="22" cy="22" r="3.4" fill="#06283d"/><circle cx="32" cy="22" r="3.4" fill="#06283d"/><circle cx="42" cy="22" r="3.4" fill="#06283d"/>
+        <path d="M6 23 1 16v14l5-7Z" fill="#e0a92e"/>
+        <path d="M58 23l5-5v10l-5-5Z" fill="#e0a92e"/>
+      </g>
+    </defs>
+  </svg>
+
+  <main id="app">
+
+    <!-- HOME -->
+    <section class="screen" id="screen-home" aria-labelledby="home-title">
+      <div class="hero">
+        <p class="eyebrow">A rare-answer trivia game</p>
+        <h1 id="home-title">Unlimited <span>Krillion</span></h1>
+        <p class="tagline">Name something that fits the category. <br class="br-wide">The <em>rarer</em> your answer, the <em>deeper</em> you dive.</p>
+        <div class="best-card" id="best-card" hidden>
+          <span class="best-label">Deepest dive</span>
+          <span class="best-value" id="best-value">0 m</span>
+        </div>
+      </div>
+
+      <div class="modes">
+        <button class="mode-card" data-mode="dive" id="mode-dive">
+          <span class="mode-icon">&#127754;</span>
+          <span class="mode-name">Quick Dive</span>
+          <span class="mode-desc">7 prompts, 25 seconds each. Reach 7,000 m for a perfect run.</span>
+          <span class="mode-go">Dive <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="mode-card" data-mode="endless" id="mode-endless">
+          <span class="mode-icon">&#129343;</span>
+          <span class="mode-name">Endless Descent</span>
+          <span class="mode-desc">Three oxygen tanks. A miss costs one. The clock gets tighter the deeper you go.</span>
+          <span class="mode-go">Descend <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+        <button class="mode-card" data-mode="chill" id="mode-chill">
+          <span class="mode-icon">&#128032;</span>
+          <span class="mode-name">Chill Mode</span>
+          <span class="mode-desc">No timer, no pressure. Take your time and learn the rare answers.</span>
+          <span class="mode-go">Float <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+        </button>
+      </div>
+
+      <form class="code-row" id="code-form" autocomplete="off">
+        <label for="code-input">Dive code</label>
+        <div class="code-controls">
+          <input id="code-input" name="code" maxlength="12" placeholder="e.g. K7M2QX" autocapitalize="characters" autocomplete="off" spellcheck="false" inputmode="text" enterkeyhint="go">
+          <button type="submit" class="btn btn-ghost" id="btn-code-play">Play code</button>
+          <button type="button" class="btn btn-ghost" id="btn-today">Today&rsquo;s dive</button>
+        </div>
+        <p class="hint">Everyone who plays the same code gets the same 7 prompts. Send one to a friend and compare depths.</p>
+      </form>
+
+      <p class="foot">Fan-made and unofficial. Original prompts and scoring, not affiliated with any other game. <span id="bank-count"></span></p>
+    </section>
+
+    <!-- GAME -->
+    <section class="screen" id="screen-game" aria-label="Game" hidden>
+      <div class="hud">
+        <div class="hud-left">
+          <span class="chip" id="hud-mode">Quick Dive</span>
+          <button class="chip chip-btn" id="hud-code" title="Copy dive link" aria-label="Copy dive link"></button>
+        </div>
+        <div class="hud-right">
+          <div class="oxygen" id="hud-oxygen" hidden aria-label="Oxygen tanks"></div>
+          <div class="depth-readout" aria-live="off"><span id="hud-depth">0</span><small>m</small></div>
+        </div>
+      </div>
+
+      <div class="pips" id="pips" aria-hidden="true"></div>
+
+      <div class="timer" id="timer" role="timer" aria-live="off">
+        <div class="timer-fill" id="timer-fill"></div>
+        <span class="timer-text" id="timer-text">25</span>
+      </div>
+
+      <div class="prompt-card" id="prompt-card">
+        <p class="cat" id="cat"></p>
+        <h2 class="prompt" id="prompt"></h2>
+      </div>
+
+      <form class="answer-form" id="answer-form" autocomplete="off">
+        <label class="sr-only" for="answer">Your answer</label>
+        <input id="answer" name="answer" type="text" maxlength="60" placeholder="Type your answer&hellip;" autocomplete="off" autocorrect="off" autocapitalize="words" spellcheck="false" enterkeyhint="go">
+        <button type="submit" class="btn btn-primary" id="btn-submit">Dive</button>
+      </form>
+      <div class="answer-tools" id="answer-tools">
+        <button class="link-btn" id="btn-skip" type="button">Skip (scores 0)</button>
+        <button class="link-btn" id="btn-finish" type="button" hidden>Finish session</button>
+      </div>
+
+      <div class="reveal" id="reveal" hidden aria-live="polite"></div>
+    </section>
+
+    <!-- RESULTS -->
+    <section class="screen" id="screen-results" aria-labelledby="res-title" hidden>
+      <div class="results">
+        <p class="eyebrow" id="res-kicker">Dive complete</p>
+        <h2 id="res-title" class="res-title">You reached</h2>
+        <div class="res-depth"><span id="res-depth">0</span><small>m</small></div>
+        <p class="res-sub" id="res-sub"></p>
+        <div class="res-grid" id="res-grid" aria-label="Your answers"></div>
+        <ol class="res-list" id="res-list"></ol>
+        <div class="res-actions">
+          <button class="btn btn-primary" id="btn-again">Dive again</button>
+          <button class="btn btn-ghost" id="btn-share">Share result</button>
+          <button class="btn btn-ghost" id="btn-replay">Replay this dive</button>
+          <button class="btn btn-ghost" id="btn-home">Home</button>
+        </div>
+        <p class="share-msg" id="share-msg" role="status"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- depth gauge lives outside the animated screens so it pins to the window -->
+  <aside class="gauge" id="gauge" aria-hidden="true">
+    <div class="gauge-track"><div class="gauge-fill" id="gauge-fill"></div></div>
+    <div class="gauge-sub" id="gauge-sub"><svg viewBox="0 0 64 40" width="40" height="25"><use href="#sub"/></svg></div>
+    <span class="gauge-zone" id="gauge-zone">Sunlit waters</span>
+  </aside>
+
+  <!-- DIALOGS -->
+  <dialog id="dlg-help" aria-labelledby="help-title">
+    <form method="dialog" class="dlg-close"><button class="icon-btn" aria-label="Close">&times;</button></form>
+    <h2 id="help-title">How to play</h2>
+    <ol class="how">
+      <li>Each prompt names a category, like <em>&ldquo;Name a river&rdquo;</em>. Type <b>one</b> answer before the timer runs out.</li>
+      <li>Any correct answer scores, but <b>rare answers score far more</b>. &ldquo;Nile&rdquo; is easy. Something few people think of sinks you deeper.</li>
+      <li>Every point is <b>10 metres</b> of depth. Seven top-tier answers reach the full <b>7,000 m</b>.</li>
+      <li>Wrong or unknown answers score 0 and cost an oxygen tank in Endless Descent.</li>
+    </ol>
+    <table class="tier-table" id="tier-table"><caption class="sr-only">Scoring tiers</caption></table>
+    <p class="hint">Spelling is forgiving, and plurals and common alternative names work. If a correct answer isn&rsquo;t recognised, it&rsquo;s saved on your device and you can copy the list from Settings to improve the game.</p>
+  </dialog>
+
+  <dialog id="dlg-stats" aria-labelledby="stats-title">
+    <form method="dialog" class="dlg-close"><button class="icon-btn" aria-label="Close">&times;</button></form>
+    <h2 id="stats-title">Your stats</h2>
+    <div class="stat-grid" id="stat-grid"></div>
+    <h3>Answer depth</h3>
+    <div class="bars" id="stat-bars"></div>
+    <h3>Best finds</h3>
+    <ul class="finds" id="stat-finds"></ul>
+    <h3>Recent dives</h3>
+    <ul class="recent" id="stat-recent"></ul>
+  </dialog>
+
+  <dialog id="dlg-settings" aria-labelledby="set-title">
+    <form method="dialog" class="dlg-close"><button class="icon-btn" aria-label="Close">&times;</button></form>
+    <h2 id="set-title">Settings</h2>
+    <div class="setting">
+      <label for="set-timer">Time per prompt</label>
+      <select id="set-timer">
+        <option value="15">15 seconds (hard)</option>
+        <option value="25">25 seconds</option>
+        <option value="40">40 seconds (relaxed)</option>
+      </select>
+    </div>
+    <div class="setting">
+      <label for="set-sound">Sound effects</label>
+      <input type="checkbox" id="set-sound" class="switch">
+    </div>
+    <div class="setting">
+      <label for="set-motion">Animated background</label>
+      <input type="checkbox" id="set-motion" class="switch">
+    </div>
+    <div class="setting setting-col">
+      <div class="setting-row">
+        <span>Answers I gave that weren&rsquo;t recognised: <b id="missing-count">0</b></span>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-ghost" id="btn-copy-missing">Copy list</button>
+        <button class="btn btn-ghost" id="btn-clear-missing">Clear list</button>
+      </div>
+      <p class="hint" id="missing-msg" role="status"></p>
+    </div>
+    <div class="setting setting-col">
+      <button class="btn btn-danger" id="btn-reset">Reset all stats</button>
+    </div>
+  </dialog>
+
+  <script src="js/bank.js"></script>
+  <script src="js/data-nature.js"></script>
+  <script src="js/data-culture.js"></script>
+  <script src="js/data-everyday.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

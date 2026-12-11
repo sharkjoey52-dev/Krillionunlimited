@@ -1,0 +1,12 @@
+{
+  "name": "unlimited-krillion",
+  "version": "1.0.0",
+  "description": "Unlimited Krillion: a rare-answer trivia game. The rarer your answer, the deeper you dive.",
+  "private": true,
+  "scripts": {
+    "test": "node test/run-tests.js",
+    "test:e2e": "node test/e2e.js",
+    "start": "python3 -m http.server 8000"
+  },
+  "license": "MIT"
+}
