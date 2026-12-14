@@ -417,3 +417,7 @@ body[data-screen="game"] .hud .chip, body[data-screen="game"] .depth-readout { t
 }
 .ping::after { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: var(--pink); }
 @keyframes ping { from { transform: scale(.4); opacity: 1; } to { transform: scale(2.4); opacity: 0; } }
+
+/* a wrong try: the box clears and this line pops in until the next try */
+.retry { margin: 10px 0 0; text-align: center; font-family: var(--mono); font-weight: 700; font-size: .85rem; letter-spacing: .32em; text-transform: uppercase; color: var(--bad); }
+.retry.pop { animation: stamp-in .4s ease both; }

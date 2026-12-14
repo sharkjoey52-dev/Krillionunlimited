@@ -48,9 +48,13 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
     let answer = 'zzzxqv notathing';
     if (want > 0) answer = info.tiers[want - 1][0];
     // type with odd casing/spacing so normalisation is exercised
-    await page.fill('#answer', '  ' + answer.toUpperCase() + ' ');
-    if (i === 0) await page.screenshot({ path: OUT + 'shot-game.png' });
-    await page.press('#answer', 'Enter');
+    if (want > 0) {
+      await page.fill('#answer', '  ' + answer.toUpperCase() + ' ');
+      if (i === 0) await page.screenshot({ path: OUT + 'shot-game.png' });
+      await page.press('#answer', 'Enter');
+    } else {
+      await page.click('#btn-skip');   // a deliberate miss: skip scores the lowest tier
+    }
     await page.waitForSelector('#reveal:not([hidden])');
     const badge = (await page.textContent('#reveal .badge')).trim();
     const pts = [0, 10, 25, 45, 65, 85, 100][want];
@@ -100,8 +104,7 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
   await page.waitForSelector('#reveal:not([hidden])');
   await page.waitForTimeout(400); await page.click('#btn-next');
   for (let i = 0; i < 3; i++) {
-    await page.fill('#answer', 'qqqq wrong');
-    await page.press('#answer', 'Enter');
+    await page.click('#btn-skip');
     await page.waitForSelector('#reveal:not([hidden])');
     await page.waitForTimeout(400);
     const label = (await page.textContent('#btn-next')).trim();
@@ -117,6 +120,20 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
   await page.click('#mode-chill');
   await page.waitForSelector('#screen-game:not([hidden])'); await page.waitForFunction(() => window.__UK.game && window.__UK.game.q);
   ok(await page.evaluate(() => document.getElementById('timer').classList.contains('off')), 'chill mode hides the timer');
+  // a wrong try does not reveal: the box clears and "No answer" shows, so they go again
+  await page.fill('#answer', 'qqqq wrong');
+  await page.press('#answer', 'Enter');
+  await page.waitForFunction(() => document.getElementById('retry') && !document.getElementById('retry').hidden);
+  ok(await page.isHidden('#reveal'), 'a wrong answer does not reveal the result');
+  ok((await page.inputValue('#answer')) === '', 'a wrong answer clears the box');
+  ok((await page.textContent('#retry')).trim() === 'No answer', 'a wrong answer says "No answer"');
+  ok(await page.evaluate(() => window.__UK.game.locked === false), 'the prompt stays open for another try');
+  await page.fill('#answer', await page.evaluate(() => window.__UK.game.q.tiers[0][0].name));
+  await page.press('#answer', 'Enter');
+  await page.waitForSelector('#reveal:not([hidden])');
+  ok((await page.textContent('#reveal .badge')).trim() === 'Surface', 'a correct retry is accepted');
+  await page.click('#btn-next');
+  await page.waitForSelector('#answer:not([disabled])');
   await page.click('#btn-skip');
   await page.waitForSelector('#reveal:not([hidden])');
   ok((await page.textContent('#reveal .said')).includes('skipped'), 'skip works and scores 0');
@@ -133,7 +150,7 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
   await page.screenshot({ path: OUT + 'shot-stats.png' });
   await page.keyboard.press('Escape');
   await page.click('#btn-settings'); await page.waitForSelector('#dlg-settings[open]');
-  ok(parseInt(await page.textContent('#missing-count'), 10) >= 4, 'unrecognised answers were logged for review');
+  ok(parseInt(await page.textContent('#missing-count'), 10) >= 1, 'unrecognised answers were logged for review');
   await page.selectOption('#set-timer', '40');
   await page.keyboard.press('Escape');
   ok(await page.evaluate(() => window.__UK.store().settings.timer === 40), 'timer setting saved');

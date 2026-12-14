@@ -305,6 +305,7 @@
     card.classList.remove('enter'); void card.offsetWidth; card.classList.add('enter');
 
     $('reveal').hidden = true; clear($('reveal'));
+    $('retry').hidden = true;
     $('answer-form').hidden = false;
     $('answer-tools').hidden = false;
     var input = $('answer'); input.value = ''; input.disabled = false;
@@ -359,14 +360,30 @@
   }
 
   /* ---- answering ---- */
+  // A wrong try clears the box and shows "No answer" - the prompt stays open.
+  function retry() {
+    var input = $('answer');
+    input.value = '';
+    input.classList.remove('shake'); void input.offsetWidth; input.classList.add('shake');
+    var msg = $('retry');
+    msg.hidden = false;
+    msg.classList.remove('pop'); void msg.offsetWidth; msg.classList.add('pop');
+    sfx('miss');
+    try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+  }
+
   function submit(opts) {
     opts = opts || {};
     if (!G || G.locked) return;
-    G.locked = true;
-    stopTimer();
 
     var said = opts.skip ? '' : $('answer').value.trim();
     var m = said ? E.matchAnswer(G.q, said) : null;
+    // a wrong try (not a timeout or a skip) lets them go again
+    if (said && !m && !opts.auto && !opts.skip) { addMissing(G.q.prompt, said); retry(); return; }
+
+    G.locked = true;
+    stopTimer();
+    $('retry').hidden = true;
     var tier = m ? m.tier : 0;
     var pts = E.pointsFor(tier);
     var rec = {
