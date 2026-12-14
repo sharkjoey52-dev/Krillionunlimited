@@ -11,7 +11,15 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
   const errors = [];
-  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });
+  // the Google Fonts stylesheet is an optional external request: if the network
+  // blocks it the page falls back to a system monospace, so don't count it as an error
+  const fontFail = { n: 0 };
+  page.on('requestfailed', r => { if (/fonts\.(googleapis|gstatic)\.com/.test(r.url())) fontFail.n++; });
+  page.on('console', m => {
+    if (m.type() !== 'error') return;
+    if (/Failed to load resource/.test(m.text()) && fontFail.n > 0) return;
+    errors.push('console: ' + m.text());
+  });
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('dialog', d => d.accept());
 
@@ -24,7 +32,7 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
   /* ---------- Quick Dive via a code ---------- */
   await page.fill('#code-input', 'test1');
   await page.click('#btn-code-play');
-  await page.waitForSelector('#screen-game:not([hidden])');
+  await page.waitForSelector('#screen-game:not([hidden])'); await page.waitForFunction(() => window.__UK.game && window.__UK.game.q);
   ok((await page.textContent('#hud-code')) === 'TEST1', 'dive code shown in HUD');
 
   const picks = [6, 5, 4, 3, 2, 1, 0];       // tier to aim for on each prompt
@@ -64,7 +72,7 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
 
   /* same code => same prompts */
   await page.click('#btn-replay');
-  await page.waitForSelector('#screen-game:not([hidden])');
+  await page.waitForSelector('#screen-game:not([hidden])'); await page.waitForFunction(() => window.__UK.game && window.__UK.game.q);
   const firstAgain = await page.evaluate(() => window.__UK.game.q.prompt);
   ok(firstAgain === seenPrompts[0], 'replay gives the same first prompt');
 
@@ -82,7 +90,7 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
 
   /* ---------- Endless Descent ---------- */
   await page.click('#mode-endless');
-  await page.waitForSelector('#screen-game:not([hidden])');
+  await page.waitForSelector('#screen-game:not([hidden])'); await page.waitForFunction(() => window.__UK.game && window.__UK.game.q);
   ok(await page.isVisible('#hud-oxygen'), 'oxygen tanks visible in endless');
   ok((await page.$$('#hud-oxygen .tank')).length === 3, 'three tanks');
   // one good answer first
@@ -107,7 +115,7 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
   /* ---------- Chill mode: no timer ---------- */
   await page.click('#btn-home');
   await page.click('#mode-chill');
-  await page.waitForSelector('#screen-game:not([hidden])');
+  await page.waitForSelector('#screen-game:not([hidden])'); await page.waitForFunction(() => window.__UK.game && window.__UK.game.q);
   ok(await page.evaluate(() => document.getElementById('timer').classList.contains('off')), 'chill mode hides the timer');
   await page.click('#btn-skip');
   await page.waitForSelector('#reveal:not([hidden])');
@@ -132,10 +140,10 @@ const ok = (c, msg) => { if (c) console.log('  ok   ' + msg); else { fails++; co
 
   /* ---------- persistence + shared link ---------- */
   await page.goto(URL + '#abc123');   // same document: exercises the hashchange path
-  await page.waitForSelector('#screen-game:not([hidden])');
+  await page.waitForSelector('#screen-game:not([hidden])'); await page.waitForFunction(() => window.__UK.game && window.__UK.game.q);
   ok((await page.textContent('#hud-code')) === 'ABC123', 'pasting a #code link into an open tab starts that dive');
   await page.reload();                // full load with the hash: exercises the init path
-  await page.waitForSelector('#screen-game:not([hidden])');
+  await page.waitForSelector('#screen-game:not([hidden])'); await page.waitForFunction(() => window.__UK.game && window.__UK.game.q);
   ok((await page.textContent('#hud-code')) === 'ABC123', 'a #code link on a fresh load starts that dive');
   ok(await page.evaluate(() => window.__UK.store().stats.dives === 2), 'stats persisted across reload');
   await page.screenshot({ path: OUT + 'shot-deep-start.png' });

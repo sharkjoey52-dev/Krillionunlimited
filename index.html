@@ -14,6 +14,9 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Krillion">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&display=swap">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body data-screen="home">
@@ -108,6 +111,16 @@
 
     <!-- GAME -->
     <section class="screen" id="screen-game" aria-label="Game" hidden>
+      <div class="surface" aria-hidden="true">
+        <svg class="surface-svg" viewBox="0 0 390 120" preserveAspectRatio="none">
+          <path class="wave wave-back" d="M0 62 Q24 52 48 62 T96 62 T144 62 T192 62 T240 62 T288 62 T336 62 T390 62 V120 H0Z"/>
+          <path class="wave wave-front" d="M0 70 Q24 60 48 70 T96 70 T144 70 T192 70 T240 70 T288 70 T336 70 T390 70 V120 H0Z"/>
+        </svg>
+        <div class="ship">
+          <span class="flag"></span>
+          <span class="hull"></span>
+        </div>
+      </div>
       <div class="hud">
         <div class="hud-left">
           <span class="chip" id="hud-mode">Quick Dive</span>
@@ -237,5 +250,11 @@
   <script src="js/data-everyday.js"></script>
   <script src="js/engine.js"></script>
   <script src="js/app.js"></script>
+  <div class="descend" id="descend" aria-hidden="true" hidden>
+    <div class="descend-orb"></div>
+    <p>Descending&hellip;</p>
+  </div>
+
+  <div class="ping-layer" id="ping-layer" aria-hidden="true"></div>
 </body>
 </html>

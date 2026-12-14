@@ -244,7 +244,33 @@
     buildPips(); buildOxygen();
     paintDepth(0);
     show('game');
-    nextPrompt();
+    var g0 = G;
+    playDescent(function () { if (G === g0) nextPrompt(); });
+  }
+
+  /* descent intro: a short black "Descending..." beat before the first prompt.
+     Skipped entirely when motion is reduced. */
+  function playDescent(done) {
+    var box = $('descend');
+    if (!store.settings.motion) { done(); return; }
+    box.hidden = false;
+    box.style.animation = 'none'; void box.offsetWidth; box.style.animation = '';
+    var finished = false;
+    var end = function () { if (finished) return; finished = true; box.hidden = true; done(); };
+    setTimeout(end, 2000);
+    box.addEventListener('animationend', function once(e) {
+      if (e.animationName === 'descend-out') { box.removeEventListener('animationend', once); end(); }
+    });
+  }
+
+  /* a sonar ping where the player taps or clicks */
+  function ping(x, y) {
+    if (!store.settings.motion) return;
+    var layer = $('ping-layer');
+    var p = el('span', 'ping');
+    p.style.left = x + 'px'; p.style.top = y + 'px';
+    layer.appendChild(p);
+    setTimeout(function () { if (p.parentNode) p.parentNode.removeChild(p); }, 700);
   }
 
   function buildPips() {
@@ -410,10 +436,32 @@
     return wrap;
   }
 
+  var FLAVOUR = {
+    0: ['the water swallowed it', 'nothing but silt', 'the clock beat you to it'],
+    1: ['a shallow find', 'you skimmed the surface'],
+    2: ['a common catch', 'the sun still reaches here'],
+    3: ['a good find on the reef', 'a respectable depth'],
+    4: ['the light is fading', 'few divers get this far'],
+    5: ['deep, cold and rare', 'almost nobody names this one'],
+    6: ['the trench gives up its secret', 'a true find']
+  };
+  function flavourFor(tier, timedOut) {
+    if (timedOut && tier === 0) return 'the clock beat you to it';
+    var list = FLAVOUR[tier] || FLAVOUR[0];
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
   function renderReveal(rec) {
     var box = $('reveal');
     clear(box);
     var T = TIERS[rec.tier];
+
+    // big tracked stamp first: the word, the points and a flavour line
+    var stamp = el('div', 'stamp');
+    stamp.style.setProperty('--tc', T.color);
+    stamp.appendChild(el('span', 'stamp-word', rec.skipped ? 'Skipped' : (rec.tier === 0 ? 'Nothing landed' : T.name)));
+    stamp.appendChild(el('span', 'stamp-flavour', flavourFor(rec.tier, rec.timedOut)));
+    box.appendChild(stamp);
 
     var verdict = el('div', 'verdict');
     var badge = el('span', 'badge t' + rec.tier, T.name);
@@ -719,6 +767,7 @@
       var code = E.dateCode(); $('code-input').value = code; startGame('dive', code);
     });
 
+    document.addEventListener('pointerdown', function (e) { ping(e.clientX, e.clientY); }, { passive: true });
     $('answer-form').addEventListener('submit', function (e) { e.preventDefault(); submit({}); });
     $('btn-skip').addEventListener('click', function () { submit({ skip: true }); });
     $('btn-finish').addEventListener('click', function () {
