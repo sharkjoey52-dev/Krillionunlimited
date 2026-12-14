@@ -101,6 +101,26 @@ test('typos are forgiven when unambiguous', () => {
   assert.ok(m2 && m2.name === 'Zimbabwe', JSON.stringify(m2));
 });
 
+test('close spellings auto-correct to the real answer', () => {
+  const river = find('name a river');
+  const mis = E.matchAnswer(river, 'Mississipi');
+  assert.ok(mis && mis.name === 'Mississippi', JSON.stringify(mis));
+  const niger = E.matchAnswer(find('country in Africa'), 'Nigeira');
+  assert.ok(niger && niger.name === 'Nigeria', JSON.stringify(niger));
+  const cheese = find('type of cheese');
+  const gor = E.matchAnswer(cheese, 'Gorgonzolla');
+  assert.ok(gor && gor.name === 'Gorgonzola', JSON.stringify(gor));
+  const shor = E.matchAnswer(cheese, 'Cheddr');
+  assert.ok(shor && shor.name === 'Cheddar', JSON.stringify(shor));
+});
+
+test('words that are not close still do not match', () => {
+  const river = find('name a river');
+  assert.strictEqual(E.matchAnswer(river, 'Banana'), null);
+  assert.strictEqual(E.matchAnswer(river, 'Table'), null);
+  assert.strictEqual(E.matchAnswer(find('type of cheese'), 'Chair'), null);
+});
+
 test('plurals and spacing are forgiven', () => {
   const q = find('type of cheese');
   assert.strictEqual(E.matchAnswer(q, 'cheddars').tier, 1);
@@ -119,7 +139,9 @@ test('nonsense and short garbage score nothing', () => {
 test('short answers are never fuzzed into other answers', () => {
   const q = find('country in Africa');
   assert.strictEqual(E.matchAnswer(q, 'Mal'), null);
-  assert.strictEqual(E.matchAnswer(q, 'Chat'), null);
+  assert.strictEqual(E.matchAnswer(q, 'Ma'), null);
+  // "Chat" is one letter from "Chad", so it now correctly auto-corrects
+  assert.strictEqual(E.matchAnswer(q, 'Chat').name, 'Chad');
 });
 
 console.log('\nEngine');

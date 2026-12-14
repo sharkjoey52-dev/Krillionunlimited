@@ -150,7 +150,8 @@
     var best = null, bestDist = 99, tie = false;
     for (var i = 0; i < q.keys.length; i++) {
       var key = q.keys[i];
-      var allowed = key.length <= 4 ? 0 : key.length <= 7 ? 1 : 2;
+      // how many letters may be wrong, scaled to the length of the real answer
+      var allowed = key.length <= 3 ? 0 : key.length <= 6 ? 1 : key.length <= 11 ? 2 : 3;
       if (allowed === 0) continue;
       var d = Math.min(levenshtein(norm, key, allowed), levenshtein(sing, key, allowed));
       if (d <= allowed) {
